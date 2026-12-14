@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高雄橋頭糖廠 Qiaotou Sugar Refinery｜百年製糖工藝 × 亞熱帶生態秘境</title>
+
+  <!-- Google Fonts: Noto Serif TC & Noto Sans TC & Cormorant Garamond -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              950: '#0D1912',
+              900: '#16281E',
+              800: '#1F382A',
+              700: '#2D4E3B',
+              600: '#3F6A51',
+            },
+            brick: {
+              700: '#8A3926',
+              600: '#A64B35',
+              500: '#C25E44',
+              100: '#F5E6E2',
+            },
+            cane: {
+              500: '#D4A359',
+              400: '#E2BA78',
+              300: '#EDD1A1',
+              100: '#FAF3E6',
+            },
+            cream: {
+              50: '#FAF8F4',
+              100: '#F4EFE6',
+              200: '#E8E0D1',
+            }
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', '"Cormorant Garamond"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            display: ['"Cormorant Garamond"', '"Noto Serif TC"', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Three.js, GSAP + ScrollTrigger, Lenis, Lucide Icons -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-forest: #0D1912;
+      --text-cream: #F4EFE6;
+      --accent-gold: #D4A359;
+      --accent-brick: #A64B35;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0D1912;
+      color: #F4EFE6;
+      font-family: 'Noto Sans TC', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    /* Subtle vintage film grain overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Vertical Chinese typography helper */
+    .writing-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0D1912;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3F6A51;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4A359;
+    }
+
+    /* WebGL Hero Canvas */
+    #webgl-hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* One-shot journey container */
+    #oneshot-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: #0D1912;
+    }
+
+    .journey-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform, opacity, filter;
+    }
+
+    /* Glassmorphism Heritage Cards */
+    .heritage-glass {
+      background: rgba(13, 25, 18, 0.76);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 163, 89, 0.28);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Vintage Stamp Emblem Frame */
+    .emblem-frame {
+      box-shadow:
+        0 18px 40px -10px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(212, 163, 89, 0.45),
+        inset 0 0 20px rgba(138, 57, 38, 0.12);
+    }
+
+    /* Animated Sugar Train Track Line */
+    @keyframes dashMove {
+      to {
+        stroke-dashoffset: -40;
+      }
+    }
+    .track-animate {
+      animation: dashMove 1.8s linear infinite;
+    }
+
+    /* Modal transition */
+    .modal-backdrop {
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .modal-panel {
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cane-500 selection:text-forest-950">
+
+  <!-- Film Grain Texture -->
+  <div class="grain-overlay"></div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING BRAND HEADER & VINTAGE EMBLEM NAVIGATION                     -->
+  <!-- ===================================================================== -->
+  <header id="main-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 px-3 sm:px-8 py-3 sm:py-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between rounded-full px-4 sm:px-6 py-2 bg-forest-950/80 backdrop-blur-xl border border-cane-500/25 shadow-2xl">
+      <!-- Brand Identity with Uploaded Vintage Emblem -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-cane-400/70 bg-cream-100 shrink-0 shadow-md group-hover:scale-105 transition-transform duration-300">
+          <img
+            src="Gemini_Generated_Image_jvv4c8jvv4c8jvv4.jpg"
+            onerror="this.onerror=null;this.src='https://placehold.co/200x200/FAF8F4/16281E?text=1901+橋頭糖廠';"
+            alt="高雄橋頭糖廠 QIAOTOU SUGAR REFINERY 1901 復古徽章"
+            class="w-full h-full object-cover object-center scale-[1.32]"
+          />
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-1.5">
+            <span class="font-serif font-bold text-base sm:text-lg tracking-wider text-cream-50 group-hover:text-cane-400 transition-colors">橋頭糖廠</span>
+            <span class="hidden sm:inline-block text-[10px] px-1.5 py-0.5 rounded bg-brick-700/80 text-cream-50 font-medium tracking-wider">EST. 1901</span>
+          </div>
+          <span class="text-[10px] sm:text-xs tracking-[0.18em] text-cane-400/90 font-display uppercase">Qiaotou Sugar Refinery</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-cream-100/85">
+        <a href="#oneshot-journey" class="hover:text-cane-400 transition-colors">一鏡漫步</a>
+        <a href="#brand-story" class="hover:text-cane-400 transition-colors">品牌故事</a>
+        <a href="#history-timeline" class="hover:text-cane-400 transition-colors">地點歷史</a>
+        <a href="#culinary-dining" class="hover:text-cane-400 transition-colors">特色餐廳</a>
+        <a href="#visit-info" class="hover:text-cane-400 transition-colors">園區地址</a>
+      </nav>
+
+      <!-- Action CTA Buttons -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="openBookingModal('導覽體驗')" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-medium border border-cane-400/50 text-cane-300 hover:bg-cane-500/15 transition-all cursor-pointer">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>活動報名</span>
+        </button>
+        <button onclick="openBookingModal('特色餐廳訂位')" class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-cane-500 to-cane-400 text-forest-950 hover:brightness-110 shadow-lg shadow-cane-500/20 transition-all cursor-pointer">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          <span>立即訂位 / 參加</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1: FIRST SCREEN - WEBGL INTERACTIVE LIQUID FOREST HERO        -->
+  <!-- ===================================================================== -->
+  <section id="hero" class="relative w-full h-screen min-h-[680px] flex items-center justify-center overflow-hidden bg-forest-950">
+    <!-- Three.js WebGL Liquid Forest Canvas -->
+    <canvas id="webgl-hero-canvas"></canvas>
+
+    <!-- Ambient Radial Vignette for Contrast -->
+    <div class="absolute inset-0 z-[2] pointer-events-none bg-gradient-to-b from-forest-950/60 via-transparent to-forest-950"></div>
+    <div class="absolute inset-0 z-[2] pointer-events-none bg-[radial-gradient(circle_at_center,transparent_25%,rgba(13,25,18,0.75)_100%)]"></div>
+
+    <!-- Interactive Ripple Hint Pill -->
+    <div class="absolute top-24 sm:top-28 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-forest-950/65 backdrop-blur-md border border-cane-400/30 text-xs text-cane-300/95 tracking-wider">
+        <span class="w-2 h-2 rounded-full bg-cane-400 animate-ping"></span>
+        <span>移動游標或輕觸畫面・喚醒百年液態森林漣漪</span>
+      </div>
+    </div>
+
+    <!-- Hero Center Content & Brand Seal -->
+    <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-14 flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
+      <!-- Left Editorial Typography -->
+      <div class="text-center lg:text-left max-w-2xl">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-brick-700/75 border border-brick-500/40 text-cream-50 text-xs tracking-[0.2em] mb-5">
+          <span>TAIWAN'S FIRST MODERN SUGAR FACTORY</span>
+        </div>
+
+        <h1 class="font-serif font-black text-4xl sm:text-6xl lg:text-7xl leading-[1.15] tracking-tight text-cream-50 drop-shadow-2xl">
+          蔗香百年・<br class="hidden sm:inline" />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-cane-300 via-cane-400 to-cane-500">液態森林秘境</span>
+        </h1>
+
+        <p class="mt-5 text-sm sm:text-lg text-cream-100/85 leading-relaxed font-light max-w-xl mx-auto lg:mx-0">
+          始於 1901 年的台灣第一座現代化機械製糖廠。紅磚煙囪、五分車鐵道與熱帶雨豆樹林在此交織，在晨霧與光影漣漪之間，開啟一場穿越世紀的五感漫遊。
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+          <a href="#oneshot-journey" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-cane-500 text-forest-950 font-bold text-sm sm:text-base hover:bg-cane-400 transition-all shadow-xl shadow-cane-500/25">
+            <span>往下捲動・一鏡走到底</span>
+            <i data-lucide="arrow-down-circle" class="w-5 h-5"></i>
+          </a>
+          <button onclick="openBookingModal('紅磚五分車文化導覽')" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full heritage-glass text-cream-50 hover:border-cane-400 text-sm sm:text-base font-medium transition-all cursor-pointer">
+            <i data-lucide="ticket" class="w-4 h-4 text-cane-400"></i>
+            <span>預約導覽與用餐</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Featured Vintage Emblem Card -->
+      <div class="relative group shrink-0">
+        <div class="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-cane-500/30 via-brick-600/20 to-forest-600/30 blur-xl opacity-80 group-hover:opacity-100 transition-opacity"></div>
+        <div class="relative rounded-3xl overflow-hidden emblem-frame bg-cream-100 p-2.5 sm:p-3 max-w-[300px] sm:max-w-[360px] transform group-hover:-translate-y-1 transition-transform duration-500">
+          <img
+            src="Gemini_Generated_Image_jvv4c8jvv4c8jvv4.jpg"
+            onerror="this.onerror=null;this.src='https://placehold.co/600x340/FAF8F4/16281E?text=QIAOTOU+SUGAR+REFINERY+1901';"
+            alt="高雄橋頭糖廠和風糖業特色景點 1901 經典徽章"
+            class="w-full h-auto rounded-2xl object-cover shadow-inner"
+          />
+          <div class="mt-2.5 px-2 pb-1 flex items-center justify-between text-forest-900">
+            <div>
+              <p class="font-serif font-bold text-xs sm:text-sm tracking-wide">和風糖業・特色景點</p>
+              <p class="text-[10px] text-forest-700 font-display tracking-widest uppercase">Official Heritage Seal • Kaohsiung</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-brick-700 text-cream-50 text-[10px] font-bold tracking-wider">1901</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll Down Animated Cue -->
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 text-cream-200/75 pointer-events-none">
+      <span class="text-[10px] tracking-[0.28em] uppercase font-display">Scroll To Walk Through</span>
+      <div class="w-5 h-8 rounded-full border border-cane-400/50 flex justify-center p-1">
+        <div class="w-1 h-2 rounded-full bg-cane-400 animate-bounce"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2: CONTINUOUS "ONE-SHOT" SCROLL WALKTHROUGH (入口走到底)       -->
+  <!-- ===================================================================== -->
+  <section id="oneshot-journey" class="relative w-full bg-forest-950">
+    <!-- Pinned Viewport Container -->
+    <div id="oneshot-wrapper">
+      <!-- Top Journey Progress HUD -->
+      <div class="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-3xl">
+        <div class="heritage-glass rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5 shrink-0">
+            <img
+              src="Gemini_Generated_Image_jvv4c8jvv4c8jvv4.jpg"
+              onerror="this.onerror=null;this.src='https://placehold.co/80x80/FAF8F4/16281E?text=1901';"
+              alt="徽章縮圖"
+              class="w-7 h-7 rounded-full object-cover scale-125 border border-cane-400/60"
+            />
+            <span class="text-xs sm:text-sm font-serif font-bold text-cane-300">一鏡到底漫步</span>
+          </div>
+
+          <!-- 4 Waypoints Indicator -->
+          <div class="flex-1 flex items-center justify-between relative px-2">
+            <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 h-[2px] bg-forest-700">
+              <div id="journey-progress-bar" class="h-full bg-gradient-to-r from-brick-500 to-cane-400 w-0"></div>
+            </div>
+            <div class="relative z-10 flex flex-col items-center">
+              <span id="dot-1" class="w-3 h-3 rounded-full bg-cane-400 ring-4 ring-cane-400/25 transition-all"></span>
+              <span class="text-[10px] mt-1 text-cream-100 hidden sm:block">01 紅磚入口</span>
+            </div>
+            <div class="relative z-10 flex flex-col items-center">
+              <span id="dot-2" class="w-3 h-3 rounded-full bg-forest-600 transition-all"></span>
+              <span class="text-[10px] mt-1 text-cream-100/60 hidden sm:block">02 社宅事務所</span>
+            </div>
+            <div class="relative z-10 flex flex-col items-center">
+              <span id="dot-3" class="w-3 h-3 rounded-full bg-forest-600 transition-all"></span>
+              <span class="text-[10px] mt-1 text-cream-100/60 hidden sm:block">03 五分車鐵道</span>
+            </div>
+            <div class="relative z-10 flex flex-col items-center">
+              <span id="dot-4" class="w-3 h-3 rounded-full bg-forest-600 transition-all"></span>
+              <span class="text-[10px] mt-1 text-cream-100/60 hidden sm:block">04 聖觀音林深處</span>
+            </div>
+          </div>
+
+          <span id="journey-distance" class="text-xs font-display text-cane-400 shrink-0">0m / 850m</span>
+        </div>
+      </div>
+
+      <!-- SCENE 1: 01 紅磚大門入口與百年煙囪 (Entrance Gate) -->
+      <div id="scene-1" class="journey-layer z-[4] flex items-center justify-center">
+        <!-- SVG Atmospheric Entrance Archway & Factory Chimney Scene -->
+        <div class="absolute inset-0 bg-gradient-to-b from-[#1a1412] via-[#1b261d] to-forest-950"></div>
+        <svg class="absolute inset-0 w-full h-full object-cover opacity-85" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="sunGate" cx="50%" cy="42%" r="55%">
+              <stop offset="0%" stop-color="#E2BA78" stop-opacity="0.45" />
+              <stop offset="50%" stop-color="#8A3926" stop-opacity="0.2" />
+              <stop offset="100%" stop-color="#0D1912" stop-opacity="0.95" />
+            </radialGradient>
+            <linearGradient id="brickWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9E432E" />
+              <stop offset="100%" stop-color="#4A1D13" />
+            </linearGradient>
+          </defs>
+          <rect width="1600" height="900" fill="url(#sunGate)" />
+          <!-- Distant Sugar Factory Chimney -->
+          <polygon points="1060,120 1105,120 1125,620 1040,620" fill="#5A281D" opacity="0.85" />
+          <rect x="1055" y="115" width="55" height="14" fill="#3A1811" />
+          <!-- Sawtooth Brick Factory Roof -->
+          <polygon points="820,440 940,340 940,440 1060,340 1060,440 1180,340 1180,620 820,620" fill="url(#brickWall)" opacity="0.7" />
+          <!-- Lush Banyan Canopy Silhouettes -->
+          <circle cx="240" cy="220" r="240" fill="#16281E" opacity="0.9" />
+          <circle cx="1380" cy="200" r="260" fill="#16281E" opacity="0.9" />
+          <!-- Left & Right Historic Red Brick Gate Pillars -->
+          <rect x="260" y="250" width="130" height="580" rx="6" fill="url(#brickWall)" />
+          <rect x="245" y="235" width="160" height="28" rx="4" fill="#6E2B1C" />
+          <rect x="1210" y="250" width="130" height="580" rx="6" fill="url(#brickWall)" />
+          <rect x="1195" y="235" width="160" height="28" rx="4" fill="#6E2B1C" />
+          <!-- Perspective Avenue Path -->
+          <polygon points="390,900 1210,900 940,560 660,560" fill="#1A261E" opacity="0.9" />
+          <line x1="760" y1="560" x2="620" y2="900" stroke="#D4A359" stroke-width="3" stroke-dasharray="14 14" opacity="0.45" />
+          <line x1="840" y1="560" x2="980" y2="900" stroke="#D4A359" stroke-width="3" stroke-dasharray="14 14" opacity="0.45" />
+        </svg>
+
+        <!-- Narrative Overlay Card 1 -->
+        <div class="relative z-10 max-w-xl mx-5 heritage-glass rounded-3xl p-6 sm:p-9 text-center mt-16">
+          <span class="inline-block px-3 py-1 rounded-full bg-brick-700/80 text-cane-300 text-xs tracking-widest mb-3">STAGE 01 • 入口起點 (0m)</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-4xl text-cream-50 mb-3">紅磚拱門與製糖廠煙囪</h2>
+          <p class="text-sm sm:text-base text-cream-100/85 leading-relaxed">
+            推開明治三十四年（1901）留存至今的紅磚大門，高聳的製糖工場煙囪映入眼簾。陽光穿過百年雨豆樹梢，空氣中彷彿仍飄散著甘蔗壓榨時的焦糖甜香。
+          </p>
+          <p class="mt-4 text-xs text-cane-400 tracking-wider">▼ 繼續向下捲動，穿過紅磚大門走入園區</p>
+        </div>
+      </div>
+
+      <!-- SCENE 2: 02 社宅事務所與和風木造建築群 (Colonial Office & Veranda) -->
+      <div id="scene-2" class="journey-layer z-[3] opacity-0 scale-90 flex items-center justify-center">
+        <div class="absolute inset-0 bg-gradient-to-b from-[#17261C] via-[#1E3124] to-forest-950"></div>
+        <svg class="absolute inset-0 w-full h-full object-cover opacity-85" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <!-- Warm Corridor Perspective -->
+          <rect width="1600" height="900" fill="#14231A" />
+          <!-- Japanese-Western Eclectic Arched Veranda -->
+          <path d="M180,680 L180,310 Q320,210 460,310 L460,680 Z" fill="#8A3926" opacity="0.78" />
+          <path d="M520,680 L520,310 Q660,210 800,310 L800,680 Z" fill="#8A3926" opacity="0.78" />
+          <path d="M860,680 L860,310 Q1000,210 1140,310 L1140,680 Z" fill="#8A3926" opacity="0.78" />
+          <path d="M1200,680 L1200,310 Q1340,210 1480,310 L1480,680 Z" fill="#8A3926" opacity="0.78" />
+          <!-- Slanted Roof -->
+          <polygon points="100,260 1500,260 1420,170 180,170" fill="#2A1D17" />
+          <!-- Golden Sunbeams Through Corridor -->
+          <polygon points="320,280 560,900 180,900" fill="#E2BA78" opacity="0.14" />
+          <polygon points="1000,280 1280,900 840,900" fill="#E2BA78" opacity="0.14" />
+          <!-- Wooden Floor Planks -->
+          <rect x="0" y="680" width="1600" height="220" fill="#231914" />
+        </svg>
+
+        <div class="relative z-10 max-w-xl mx-5 heritage-glass rounded-3xl p-6 sm:p-9 text-center mt-16">
+          <span class="inline-block px-3 py-1 rounded-full bg-cane-500/20 border border-cane-400/40 text-cane-300 text-xs tracking-widest mb-3">STAGE 02 • 建築迴廊 (280m)</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-4xl text-cream-50 mb-3">社宅事務所與和洋折衷迴廊</h2>
+          <p class="text-sm sm:text-base text-cream-100/85 leading-relaxed">
+            沿著紅磚拱圈迴廊前行，這是台灣首座鋼筋混凝土與紅磚混構的「熱帶殖民地樣式」建築。迴廊遮蔽了南台灣的豔陽，將微風與綠意引入木造廠長宿舍群。
+          </p>
+        </div>
+      </div>
+
+      <!-- SCENE 3: 03 五分車鐵道與糖廠貓咪小徑 (Sugar Train Railway) -->
+      <div id="scene-3" class="journey-layer z-[2] opacity-0 scale-90 flex items-center justify-center">
+        <div class="absolute inset-0 bg-gradient-to-b from-[#13251B] via-[#1C3526] to-forest-950"></div>
+        <svg class="absolute inset-0 w-full h-full object-cover opacity-90" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <!-- Forest Canopy Tunnel -->
+          <ellipse cx="800" cy="240" rx="850" ry="320" fill="#1C3828" />
+          <ellipse cx="800" cy="220" rx="600" ry="210" fill="#2D543D" opacity="0.7" />
+          <!-- Sunlit Clearing at End of Tracks -->
+          <circle cx="800" cy="430" r="140" fill="#EDD1A1" opacity="0.35" />
+          <!-- Narrow-Gauge 762mm Sugar Train Tracks -->
+          <line x1="740" y1="460" x2="360" y2="900" stroke="#D4A359" stroke-width="6" />
+          <line x1="860" y1="460" x2="1240" y2="900" stroke="#D4A359" stroke-width="6" />
+          <!-- Wooden Sleepers -->
+          <line x1="680" y1="530" x2="920" y2="530" stroke="#4E3524" stroke-width="8" />
+          <line x1="620" y1="600" x2="980" y2="600" stroke="#4E3524" stroke-width="10" />
+          <line x1="540" y1="690" x2="1060" y2="690" stroke="#4E3524" stroke-width="12" />
+          <line x1="450" y1="790" x2="1150" y2="790" stroke="#4E3524" stroke-width="14" />
+        </svg>
+
+        <div class="relative z-10 max-w-xl mx-5 heritage-glass rounded-3xl p-6 sm:p-9 text-center mt-16">
+          <span class="inline-block px-3 py-1 rounded-full bg-forest-700/80 border border-cane-400/40 text-cane-300 text-xs tracking-widest mb-3">STAGE 03 • 鐵道綠廊 (560m)</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-4xl text-cream-50 mb-3">762mm 五分車鐵道與貓咪小徑</h2>
+          <p class="text-sm sm:text-base text-cream-100/85 leading-relaxed">
+            踏上軌距僅國際標準一半的「五分仔車」鐵道，昔日滿載白甘蔗的蒸汽火車頭靜靜停駐在濃蔭下，慵懶的園區貓咪在枕木與老樹間漫步，守護著這座和風糖業聚落。
+          </p>
+        </div>
+      </div>
+
+      <!-- SCENE 4: 04 聖觀音銅像與百年森林深處終點 (Deep Forest Sanctuary) -->
+      <div id="scene-4" class="journey-layer z-[1] opacity-0 scale-90 flex items-center justify-center">
+        <div class="absolute inset-0 bg-gradient-to-b from-[#0D1F16] via-[#163022] to-forest-950"></div>
+        <svg class="absolute inset-0 w-full h-full object-cover opacity-90" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="sanctuaryGlow" cx="50%" cy="45%" r="50%">
+              <stop offset="0%" stop-color="#D4A359" stop-opacity="0.5" />
+              <stop offset="60%" stop-color="#2D4E3B" stop-opacity="0.25" />
+              <stop offset="100%" stop-color="#0D1912" stop-opacity="0.95" />
+            </radialGradient>
+          </defs>
+          <rect width="1600" height="900" fill="url(#sanctuaryGlow)" />
+          <!-- Ancient Banyan Roots & Canopy -->
+          <path d="M150,0 Q350,350 200,900 L0,900 L0,0 Z" fill="#0B1610" />
+          <path d="M1450,0 Q1250,350 1400,900 L1600,900 L1600,0 Z" fill="#0B1610" />
+          <!-- Sacred Kannon Statue Pedestal Silhouette -->
+          <rect x="730" y="540" width="140" height="220" rx="6" fill="#2A3A31" />
+          <circle cx="800" cy="440" r="65" fill="#D4A359" opacity="0.25" />
+          <path d="M775,540 L785,435 Q800,415 815,435 L825,540 Z" fill="#3B5245" />
+          <circle cx="800" cy="415" r="16" fill="#3B5245" />
+        </svg>
+
+        <div class="relative z-10 max-w-xl mx-5 heritage-glass rounded-3xl p-6 sm:p-9 text-center mt-16">
+          <span class="inline-block px-3 py-1 rounded-full bg-cane-500 text-forest-950 font-bold text-xs tracking-widest mb-3">STAGE 04 • 森林深處終點 (850m)</span>
+          <h2 class="font-serif font-bold text-2xl sm:text-4xl text-cream-50 mb-3">黑銅聖觀音與百年森林秘境</h2>
+          <p class="text-sm sm:text-base text-cream-100/85 leading-relaxed">
+            走到底端，1902 年鑄造的日本黑銅聖觀音靜立於百年古樹群中，祈願製糖平安與土地豐饒。一鏡到底的旅程在此匯聚為靜謐能量，邀請您細細品讀橋頭的百年故事。
+          </p>
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <a href="#brand-story" class="px-5 py-2.5 rounded-full bg-cane-500 text-forest-950 font-bold text-xs sm:text-sm hover:bg-cane-400 transition-all">
+              探索品牌故事
+            </a>
+            <button onclick="openBookingModal('森林秘境茶席與導覽')" class="px-5 py-2.5 rounded-full border border-cane-400/60 text-cane-300 text-xs sm:text-sm hover:bg-cane-500/15 transition-all cursor-pointer">
+              預約秘境體驗
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3: BRAND STORY & EMBLEM HERITAGE (品牌故事與徽章靈魂)          -->
+  <!-- ===================================================================== -->
+  <section id="brand-story" class="relative py-24 sm:py-32 px-5 sm:px-8 bg-cream-50 text-forest-950 overflow-hidden">
+    <!-- Decorative Background Watermark -->
+    <div class="absolute -right-24 top-16 font-serif font-black text-[180px] sm:text-[260px] text-forest-900/[0.03] select-none pointer-events-none leading-none">
+      1901
+    </div>
+
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <!-- Left Column: Vintage Brand Emblem Showcase -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div class="relative w-full max-w-md rounded-[2rem] bg-cream-100 p-4 sm:p-5 border-2 border-brick-700/25 shadow-2xl">
+            <!-- Corner Brass Rivets -->
+            <span class="absolute top-3 left-3 w-2.5 h-2.5 rounded-full bg-cane-500/70"></span>
+            <span class="absolute top-3 right-3 w-2.5 h-2.5 rounded-full bg-cane-500/70"></span>
+            <span class="absolute bottom-3 left-3 w-2.5 h-2.5 rounded-full bg-cane-500/70"></span>
+            <span class="absolute bottom-3 right-3 w-2.5 h-2.5 rounded-full bg-cane-500/70"></span>
+
+            <img
+              src="Gemini_Generated_Image_jvv4c8jvv4c8jvv4.jpg"
+              onerror="this.onerror=null;this.src='https://placehold.co/700x400/FAF8F4/16281E?text=QIAOTOU+SUGAR+REFINERY+1901';"
+              alt="橋頭糖廠和風糖業特色景點品牌標章"
+              class="w-full h-auto rounded-2xl object-cover shadow-md"
+            />
+
+            <div class="mt-4 pt-3 border-t border-forest-900/10 flex items-center justify-between text-xs text-forest-800">
+              <span class="font-serif font-bold">品牌識別印記 • TRADEMARK</span>
+              <span class="font-display font-semibold text-brick-700">KAOHSIUNG • EST. 1901</span>
+            </div>
+          </div>
+
+          <!-- 3 Emblem Symbolism Badges -->
+          <div class="grid grid-cols-3 gap-3 w-full max-w-md mt-5">
+            <div class="rounded-2xl bg-forest-900 text-cream-50 p-3.5 text-center">
+              <p class="text-cane-400 font-serif font-bold text-sm">紅磚煙囪</p>
+              <p class="text-[11px] text-cream-200/80 mt-1">工業文明起點</p>
+            </div>
+            <div class="rounded-2xl bg-brick-700 text-cream-50 p-3.5 text-center">
+              <p class="text-cane-300 font-serif font-bold text-sm">五分火車</p>
+              <p class="text-[11px] text-cream-100/85 mt-1">蔗田甜蜜脈動</p>
+            </div>
+            <div class="rounded-2xl bg-forest-800 text-cream-50 p-3.5 text-center">
+              <p class="text-cane-400 font-serif font-bold text-sm">古樹與貓</p>
+              <p class="text-[11px] text-cream-200/80 mt-1">和風慢活共生</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Editorial Brand Narrative -->
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brick-100 text-brick-700 text-xs font-bold tracking-widest mb-4">
+            <span>BRAND STORY • 品牌故事</span>
+          </div>
+
+          <h2 class="font-serif font-black text-3xl sm:text-5xl text-forest-950 leading-tight">
+            從「台灣糖業心臟」<br />
+            蛻變為<span class="text-brick-700">會呼吸的文化森林</span>
+          </h2>
+
+          <p class="mt-6 text-base sm:text-lg text-forest-800 leading-relaxed">
+            1901 年，台灣製糖株式會社在高雄橋仔頭（今橋頭）興建了台灣第一座新式機械製糖廠，開啟了台灣糖業現代化的百年輝煌。當年隆隆作響的壓榨機與穿梭蔗田的五分車，曾支撐起整座島嶼的經濟命脈。
+          </p>
+
+          <p class="mt-4 text-base text-forest-800/90 leading-relaxed">
+            1999 年製糖工場正式停閉後，大自然的生命力悄然接管了這片工業遺址。百年雨豆樹、樟樹與熱帶林木茂密生長，與紅磚廠房、防空洞、和風宿舍及悠閒漫步的糖廠貓咪融為一體——這正是我們復古品牌徽章所描繪的日常風景：<strong>工業記憶與自然生態的溫柔共生</strong>。
+          </p>
+
+          <!-- Key Heritage Metrics -->
+          <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-forest-900/15">
+            <div>
+              <p class="font-display font-bold text-3xl sm:text-4xl text-brick-700">1901</p>
+              <p class="text-xs text-forest-700 font-medium mt-1">台灣首座現代糖廠</p>
+            </div>
+            <div>
+              <p class="font-display font-bold text-3xl sm:text-4xl text-forest-900">125+</p>
+              <p class="text-xs text-forest-700 font-medium mt-1">年歷史建築與古樹群</p>
+            </div>
+            <div>
+              <p class="font-display font-bold text-3xl sm:text-4xl text-brick-700">19<span class="text-lg">處</span></p>
+              <p class="text-xs text-forest-700 font-medium mt-1">市定古蹟與歷史建築</p>
+            </div>
+            <div>
+              <p class="font-display font-bold text-3xl sm:text-4xl text-forest-900">762<span class="text-lg">mm</span></p>
+              <p class="text-xs text-forest-700 font-medium mt-1">經典五分車鐵道軌距</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4: HISTORICAL TIMELINE (地點歷史・百年時光軸)                   -->
+  <!-- ===================================================================== -->
+  <section id="history-timeline" class="relative py-24 sm:py-32 px-5 sm:px-8 bg-forest-950 text-cream-50">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+        <div>
+          <span class="text-xs tracking-[0.25em] text-cane-400 uppercase font-display block mb-2">CHRONICLES OF QIAOTOU</span>
+          <h2 class="font-serif font-bold text-3xl sm:text-5xl text-cream-50">地點歷史・百年糖業年表</h2>
+        </div>
+        <p class="text-sm sm:text-base text-cream-200/75 max-w-md">
+          從日治初期的糖業拓荒、戰後台糖黃金年代，到今日高雄最具代表性的文化創意與生態公園。
+        </p>
+      </div>
+
+      <!-- 4 Historical Eras Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Era 1 -->
+        <article class="heritage-glass rounded-3xl p-7 flex flex-col justify-between hover:border-cane-400/70 transition-all group">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <span class="font-display font-bold text-3xl text-cane-400">1901</span>
+              <span class="w-10 h-10 rounded-full bg-brick-700/40 border border-brick-500/40 flex items-center justify-center text-cane-300">
+                <i data-lucide="factory" class="w-5 h-5"></i>
+              </span>
+            </div>
+            <h3 class="font-serif font-bold text-xl text-cream-50 mb-3 group-hover:text-cane-300 transition-colors">橋仔頭製糖所創立</h3>
+            <p class="text-sm text-cream-100/80 leading-relaxed">
+              台灣製糖株式會社設立第一工場，引進新式蒸汽壓榨機與熱帶殖民地樣式建築「社宅事務所」，並鑄造黑銅聖觀音庇佑廠區。
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-cream-50/10 text-xs text-cane-400/90">
+            明治三十四年 • 現代化起點
+          </div>
+        </article>
+
+        <!-- Era 2 -->
+        <article class="heritage-glass rounded-3xl p-7 flex flex-col justify-between hover:border-cane-400/70 transition-all group">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <span class="font-display font-bold text-3xl text-cane-400">1907</span>
+              <span class="w-10 h-10 rounded-full bg-brick-700/40 border border-brick-500/40 flex items-center justify-center text-cane-300">
+                <i data-lucide="train-front" class="w-5 h-5"></i>
+              </span>
+            </div>
+            <h3 class="font-serif font-bold text-xl text-cream-50 mb-3 group-hover:text-cane-300 transition-colors">五分車鐵道網開通</h3>
+            <p class="text-sm text-cream-100/80 leading-relaxed">
+              鋪設全台首條糖業輕便鐵道，蒸汽機車牽引甘蔗車廂穿梭高屏平原，成為串聯鄉鎮、載運甘蔗與學子的共同生活記憶。
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-cream-50/10 text-xs text-cane-400/90">
+            762mm 軌距 • 甜蜜大動脈
+          </div>
+        </article>
+
+        <!-- Era 3 -->
+        <article class="heritage-glass rounded-3xl p-7 flex flex-col justify-between hover:border-cane-400/70 transition-all group">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <span class="font-display font-bold text-3xl text-cane-400">1950s</span>
+              <span class="w-10 h-10 rounded-full bg-brick-700/40 border border-brick-500/40 flex items-center justify-center text-cane-300">
+                <i data-lucide="award" class="w-5 h-5"></i>
+              </span>
+            </div>
+            <h3 class="font-serif font-bold text-xl text-cream-50 mb-3 group-hover:text-cane-300 transition-colors">台糖黃金外匯年代</h3>
+            <p class="text-sm text-cream-100/80 leading-relaxed">
+              戰後由台灣糖業公司接管，砂糖出口一度佔台灣外匯收入逾七成。糖廠福利社的「紅豆酵母冰」成為一代人最奢華的夏日記憶。
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-cream-50/10 text-xs text-cane-400/90">
+            戰後復興 • 糖金歲月
+          </div>
+        </article>
+
+        <!-- Era 4 -->
+        <article class="heritage-glass rounded-3xl p-7 flex flex-col justify-between hover:border-cane-400/70 transition-all group">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <span class="font-display font-bold text-3xl text-cane-400">TODAY</span>
+              <span class="w-10 h-10 rounded-full bg-brick-700/40 border border-brick-500/40 flex items-center justify-center text-cane-300">
+                <i data-lucide="trees" class="w-5 h-5"></i>
+              </span>
+            </div>
+            <h3 class="font-serif font-bold text-xl text-cream-50 mb-3 group-hover:text-cane-300 transition-colors">文化景觀與生態園區</h3>
+            <p class="text-sm text-cream-100/80 leading-relaxed">
+              轉型為「台灣糖業博物館」與白屋藝術村，保留完整製糖工場機械遺構、和風木造宿舍與亞熱帶森林生態，獲登錄為高雄文化景觀。
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-cream-50/10 text-xs text-cane-400/90">
+            永續再生 • 和風糖業秘境
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 5: SIGNATURE RESTAURANTS & CAFES (特色餐廳與糖業美饌)          -->
+  <!-- ===================================================================== -->
+  <section id="culinary-dining" class="relative py-24 sm:py-32 px-5 sm:px-8 bg-cream-100 text-forest-950">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-forest-900 text-cane-400 text-xs tracking-widest mb-3">CULINARY HERITAGE • 特色餐廳</span>
+        <h2 class="font-serif font-black text-3xl sm:text-5xl text-forest-950">老屋與樹影間的味覺饗宴</h2>
+        <p class="mt-4 text-sm sm:text-base text-forest-800/85">
+          走進昭和時代木造廠長宿舍與紅磚倉庫，品嚐台糖經典紅豆酵母冰、蔗香和風定食與手沖精品咖啡。
+        </p>
+      </div>
+
+      <!-- 3 Featured Restaurants Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Restaurant 1 -->
+        <div class="rounded-3xl bg-cream-50 border border-forest-900/12 overflow-hidden shadow-xl flex flex-col justify-between group">
+          <div>
+            <!-- Illustrated Atmospheric Header -->
+            <div class="relative h-52 bg-gradient-to-br from-brick-700 via-brick-600 to-forest-900 p-6 flex flex-col justify-between text-cream-50 overflow-hidden">
+              <div class="flex items-center justify-between relative z-10">
+                <span class="px-3 py-1 rounded-full bg-forest-950/60 backdrop-blur-sm text-cane-300 text-xs font-medium">經典必吃 • 1950s 傳承</span>
+                <i data-lucide="ice-cream-cone" class="w-6 h-6 text-cane-300"></i>
+              </div>
+              <div class="relative z-10">
+                <p class="text-xs text-cane-200 tracking-wider">TAIWAN SUGAR ICE PARLOR</p>
+                <h3 class="font-serif font-bold text-2xl mt-0.5">台糖展售中心・紅豆酵母冰</h3>
+              </div>
+              <!-- Subtle Pattern Circle -->
+              <div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-cane-400/15 group-hover:scale-110 transition-transform"></div>
+            </div>
+
+            <div class="p-6 sm:p-7">
+              <p class="text-sm text-forest-800 leading-relaxed">
+                來橋頭糖廠必嚐的傳奇滋味！以台糖特製健素酵母粉製成微帶麥香的清冰基底，鋪滿綿密熬煮的屏東萬丹紅豆與古早味冰棒，甜而不膩、清涼消暑。
+              </p>
+              <div class="mt-5 space-y-2 text-xs text-forest-700">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="utensils" class="w-4 h-4 text-brick-600"></i>
+                  <span>招牌推薦：招牌紅豆酵母冰、古早味甘蔗冰棒</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="clock" class="w-4 h-4 text-brick-600"></i>
+                  <span>營業時間：09:00 – 17:30（全年無休）</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-6 pb-6">
+            <button onclick="openBookingModal('台糖展售中心・午茶冰品席位')" class="w-full py-3 rounded-2xl bg-forest-900 text-cane-300 font-bold text-sm hover:bg-forest-800 transition-all flex items-center justify-center gap-2 cursor-pointer">
+              <span>預約冰品午茶套票</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Restaurant 2 -->
+        <div class="rounded-3xl bg-cream-50 border border-forest-900/12 overflow-hidden shadow-xl flex flex-col justify-between group">
+          <div>
+            <div class="relative h-52 bg-gradient-to-br from-forest-900 via-forest-800 to-cane-500/80 p-6 flex flex-col justify-between text-cream-50 overflow-hidden">
+              <div class="flex items-center justify-between relative z-10">
+                <span class="px-3 py-1 rounded-full bg-forest-950/60 backdrop-blur-sm text-cane-300 text-xs font-medium">和風木造古蹟 • 榻榻米席</span>
+                <i data-lucide="soup" class="w-6 h-6 text-cane-300"></i>
+              </div>
+              <div class="relative z-10">
+                <p class="text-xs text-cane-200 tracking-wider">KOMOREBI HERITAGE DINING</p>
+                <h3 class="font-serif font-bold text-2xl mt-0.5">木漏れ日・和風蔗香定食屋</h3>
+              </div>
+              <div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-cream-50/10 group-hover:scale-110 transition-transform"></div>
+            </div>
+
+            <div class="p-6 sm:p-7">
+              <p class="text-sm text-forest-800 leading-relaxed">
+                隱身於昭和時期廠長木造官舍內，推開拉門即見庭院老樟樹與枯山水。主廚嚴選橋頭在地甘蔗汁慢火燉煮黑毛豚角煮，搭配高雄越光米與手釀梅酒。
+              </p>
+              <div class="mt-5 space-y-2 text-xs text-forest-700">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="utensils" class="w-4 h-4 text-brick-600"></i>
+                  <span>招牌推薦：甘蔗慢燉豚角煮定食、焦糖炙燒味噌鮭魚</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="clock" class="w-4 h-4 text-brick-600"></i>
+                  <span>營業時間：11:00 – 20:00（週二公休）</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-6 pb-6">
+            <button onclick="openBookingModal('木漏れ日・和風蔗香定食屋')" class="w-full py-3 rounded-2xl bg-brick-700 text-cream-50 font-bold text-sm hover:bg-brick-600 transition-all flex items-center justify-center gap-2 cursor-pointer">
+              <span>立即訂位餐廳</span>
+              <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Restaurant 3 -->
+        <div class="rounded-3xl bg-cream-50 border border-forest-900/12 overflow-hidden shadow-xl flex flex-col justify-between group">
+          <div>
+            <div class="relative h-52 bg-gradient-to-br from-[#2C221E] via-forest-900 to-forest-700 p-6 flex flex-col justify-between text-cream-50 overflow-hidden">
+              <div class="flex items-center justify-between relative z-10">
+                <span class="px-3 py-1 rounded-full bg-forest-950/60 backdrop-blur-sm text-cane-300 text-xs font-medium">紅磚倉庫藝文 • 貓咪友善</span>
+                <i data-lucide="coffee" class="w-6 h-6 text-cane-300"></i>
+              </div>
+              <div class="relative z-10">
+                <p class="text-xs text-cane-200 tracking-wider">BRICK WAREHOUSE ROASTERY</p>
+                <h3 class="font-serif font-bold text-2xl mt-0.5">紅磚五分車・蔗糖烘焙咖啡</h3>
+              </div>
+              <div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-cane-500/15 group-hover:scale-110 transition-transform"></div>
+            </div>
+
+            <div class="p-6 sm:p-7">
+              <p class="text-sm text-forest-800 leading-relaxed">
+                由百年糖蜜倉庫改建的挑高紅磚空間，窗外即是五分車鐵道與雨豆樹林。供應手炒黑糖拿鐵、手工肉桂捲與季節水果千層，偶爾還有園區貓咪前來作伴。
+              </p>
+              <div class="mt-5 space-y-2 text-xs text-forest-700">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="utensils" class="w-4 h-4 text-brick-600"></i>
+                  <span>招牌推薦：橋頭手炒黑糖拿鐵、甘蔗焦糖布丁</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="clock" class="w-4 h-4 text-brick-600"></i>
+                  <span>營業時間：10:00 – 18:30</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-6 pb-6">
+            <button onclick="openBookingModal('紅磚五分車・蔗糖烘焙咖啡')" class="w-full py-3 rounded-2xl bg-forest-900 text-cane-300 font-bold text-sm hover:bg-forest-800 transition-all flex items-center justify-center gap-2 cursor-pointer">
+              <span>預約窗景座位</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 6: LOCATION, ADDRESS, EVENTS & BOOKING CTA (地址資訊與參加)     -->
+  <!-- ===================================================================== -->
+  <section id="visit-info" class="relative py-24 sm:py-32 px-5 sm:px-8 bg-forest-950 text-cream-50">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+        <!-- Left: Address, Metro Access & Map Card -->
+        <div class="lg:col-span-6 heritage-glass rounded-3xl p-7 sm:p-10 flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cane-500/20 text-cane-300 text-xs tracking-widest mb-4">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+              <span>VISITOR INFORMATION • 地址與交通</span>
+            </div>
+
+            <h2 class="font-serif font-bold text-3xl sm:text-4xl text-cream-50">前往高雄橋頭糖廠</h2>
+            <p class="mt-2 text-sm text-cream-200/80">搭乘高雄捷運紅線即可直達園區入口，開啟零碳排的百年森林漫步。</p>
+
+            <div class="mt-7 space-y-5">
+              <!-- Address with Copy Action -->
+              <div class="p-4 rounded-2xl bg-forest-900/90 border border-cane-500/20 flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-xs text-cane-400 font-medium">園區地址 ADDRESS</p>
+                  <p id="park-address" class="text-base sm:text-lg font-serif font-bold text-cream-50 mt-1">
+                    825 高雄市橋頭區糖廠路 24 號
+                  </p>
+                  <p class="text-xs text-cream-200/70 mt-0.5">No. 24, Tangchang Rd., Qiaotou Dist., Kaohsiung City 825</p>
+                </div>
+                <button onclick="copyAddress()" class="shrink-0 px-3.5 py-2 rounded-xl bg-cane-500/20 hover:bg-cane-500/35 border border-cane-400/40 text-cane-300 text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span id="copy-btn-text">複製地址</span>
+                </button>
+              </div>
+
+              <!-- Transport Details -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-forest-900/60 border border-cream-50/10">
+                  <div class="flex items-center gap-2 text-brick-500 font-bold text-sm mb-1.5">
+                    <i data-lucide="train" class="w-4 h-4"></i>
+                    <span>高雄捷運紅線</span>
+                  </div>
+                  <p class="text-xs text-cream-100/85 leading-relaxed">
+                    搭乘至「<strong>R22A 橋頭糖廠站</strong>」，由 <strong>2 號出口</strong>出站即抵達園區入口。
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-forest-900/60 border border-cream-50/10">
+                  <div class="flex items-center gap-2 text-cane-400 font-bold text-sm mb-1.5">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span>開放時間與票價</span>
+                  </div>
+                  <p class="text-xs text-cream-100/85 leading-relaxed">
+                    戶外園區 09:00 – 16:30 <strong>免費入園</strong>；五分車週末及國定假日定時發車。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stylized Interactive Park Map Vector -->
+          <div class="mt-7 rounded-2xl overflow-hidden border border-cane-500/25 bg-[#122219] p-4 relative">
+            <div class="flex items-center justify-between text-xs text-cane-300 mb-2">
+              <span class="font-medium">園區導覽路線簡圖（捷運 R22A → 聖觀音秘境）</span>
+              <a href="https://maps.google.com/?q=高雄市橋頭區糖廠路24號" target="_blank" rel="noopener noreferrer" class="underline hover:text-cane-400 flex items-center gap-1">
+                <span>Google 地圖導航</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+            <svg viewBox="0 0 600 140" class="w-full h-28">
+              <path d="M40,95 Q180,35 310,80 T560,55" fill="none" stroke="#3F6A51" stroke-width="10" stroke-linecap="round" />
+              <path d="M40,95 Q180,35 310,80 T560,55" fill="none" stroke="#D4A359" stroke-width="2.5" stroke-dasharray="8 8" class="track-animate" />
+              <!-- Nodes -->
+              <circle cx="45" cy="94" r="8" fill="#C25E44" />
+              <text x="22" y="122" fill="#F4EFE6" font-size="11">R22A 入口</text>
+
+              <circle cx="205" cy="62" r="7" fill="#D4A359" />
+              <text x="175" y="44" fill="#EDD1A1" font-size="11">社宅事務所</text>
+
+              <circle cx="385" cy="82" r="7" fill="#D4A359" />
+              <text x="355" y="110" fill="#EDD1A1" font-size="11">五分車與餐廳</text>
+
+              <circle cx="555" cy="56" r="8" fill="#4ADE80" />
+              <text x="505" y="38" fill="#F4EFE6" font-size="11">百年聖觀音林</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right: Featured Experiences & Reservation CTA Card -->
+        <div class="lg:col-span-6 rounded-3xl bg-gradient-to-br from-brick-700 via-brick-700/95 to-forest-900 p-7 sm:p-10 border border-cane-400/35 shadow-2xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-4 mb-6">
+              <span class="px-3.5 py-1 rounded-full bg-forest-950/50 text-cane-300 text-xs font-bold tracking-widest">RESERVATION & EVENTS</span>
+              <img
+                src="Gemini_Generated_Image_jvv4c8jvv4c8jvv4.jpg"
+                onerror="this.onerror=null;this.src='https://placehold.co/120x120/FAF8F4/16281E?text=1901';"
+                alt="橋頭糖廠徽章"
+                class="w-14 h-14 rounded-full object-cover scale-125 border-2 border-cane-300 shadow-lg bg-cream-100"
+              />
+            </div>
+
+            <h2 class="font-serif font-black text-3xl sm:text-4xl text-cream-50 leading-snug">
+              預約您的百年糖業文化之旅
+            </h2>
+            <p class="mt-3 text-sm sm:text-base text-cream-100/90 leading-relaxed">
+              無論是品味和風古蹟餐廳、搭乘復古五分仔車，或是參加週末限定的「糖廠古蹟與森林生態導覽」，都能在此一鍵完成訂位與報名。
+            </p>
+
+            <!-- Selectable Experience Packages -->
+            <div class="mt-7 space-y-3.5">
+              <div onclick="openBookingModal('木漏れ日・和風蔗香定食屋訂位')" class="p-4 rounded-2xl bg-forest-950/45 hover:bg-forest-950/70 border border-cream-50/15 hover:border-cane-300 transition-all cursor-pointer flex items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs text-cane-300 font-bold">餐廳訂位 • 每日限量席次</span>
+                  <h3 class="font-serif font-bold text-lg text-cream-50">和風廠長宿舍定食 / 紅磚倉庫咖啡</h3>
+                </div>
+                <span class="px-3.5 py-1.5 rounded-full bg-cane-500 text-forest-950 font-bold text-xs shrink-0">立即訂位</span>
+              </div>
+
+              <div onclick="openBookingModal('百年製糖工場 × 森林秘境深度導覽')" class="p-4 rounded-2xl bg-forest-950/45 hover:bg-forest-950/70 border border-cream-50/15 hover:border-cane-300 transition-all cursor-pointer flex items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs text-cane-300 font-bold">文化體驗 • 週末 10:30 / 14:30</span>
+                  <h3 class="font-serif font-bold text-lg text-cream-50">製糖工場遺構 × 聖觀音森林導覽（含冰品券）</h3>
+                </div>
+                <span class="px-3.5 py-1.5 rounded-full bg-cream-50 text-forest-950 font-bold text-xs shrink-0">報名參加</span>
+              </div>
+
+              <div onclick="openBookingModal('親子五分車鐵道 × 手工黑糖熬煮工作坊')" class="p-4 rounded-2xl bg-forest-950/45 hover:bg-forest-950/70 border border-cream-50/15 hover:border-cane-300 transition-all cursor-pointer flex items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs text-cane-300 font-bold">職人手作 • 假日限定場次</span>
+                  <h3 class="font-serif font-bold text-lg text-cream-50">古法甘蔗熬糖體驗 × 復古徽章紀念禮</h3>
+                </div>
+                <span class="px-3.5 py-1.5 rounded-full bg-cream-50 text-forest-950 font-bold text-xs shrink-0">報名參加</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-cream-50/15 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span class="text-xs text-cream-100/80">服務專線：(07) 611-9299 • 團體導覽歡迎預約</span>
+            <button onclick="openBookingModal('綜合行程訂位與活動參加')" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-gradient-to-r from-cane-400 to-cane-500 text-forest-950 font-black text-sm shadow-xl hover:brightness-110 transition-all cursor-pointer">
+              開啟線上訂位 / 參加表單
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER WITH VINTAGE BRAND SEAL                                        -->
+  <!-- ===================================================================== -->
+  <footer class="bg-[#08100B] border-t border-cane-500/20 py-14 px-5 sm:px-8 text-cream-200/75">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-cane-400/60 bg-cream-100 shrink-0 shadow-lg">
+          <img
+            src="Gemini_Generated_Image_jvv4c8jvv4c8jvv4.jpg"
+            onerror="this.onerror=null;this.src='https://placehold.co/160x160/FAF8F4/16281E?text=1901';"
+            alt="高雄橋頭糖廠品牌徽章"
+            class="w-full h-full object-cover scale-[1.32]"
+          />
+        </div>
+        <div>
+          <p class="font-serif font-bold text-lg text-cream-50">高雄橋頭糖廠 Qiaotou Sugar Refinery</p>
+          <p class="text-xs text-cane-400 tracking-wider mt-0.5">和風糖業・特色景點｜SINCE 1901</p>
+          <p class="text-xs text-cream-200/60 mt-1">825 高雄市橋頭區糖廠路 24 號｜捷運紅線 R22A 橋頭糖廠站 2 號出口</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-6 text-xs">
+        <a href="#hero" class="hover:text-cane-400 transition-colors">液態森林首頁</a>
+        <a href="#oneshot-journey" class="hover:text-cane-400 transition-colors">一鏡漫步</a>
+        <a href="#brand-story" class="hover:text-cane-400 transition-colors">品牌故事</a>
+        <a href="#history-timeline" class="hover:text-cane-400 transition-colors">地點歷史</a>
+        <a href="#culinary-dining" class="hover:text-cane-400 transition-colors">特色餐廳</a>
+        <button onclick="openBookingModal('立即訂位 / 參加')" class="text-cane-400 font-bold hover:underline cursor-pointer">訂位參加</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE BOOKING & EVENT REGISTRATION MODAL (取代 alert)            -->
+  <!-- ===================================================================== -->
+  <div id="booking-modal" class="modal-backdrop fixed inset-0 z-[100] bg-forest-950/85 backdrop-blur-md flex items-center justify-center p-4 opacity-0 invisible">
+    <div id="booking-panel" class="modal-panel relative w-full max-w-lg rounded-3xl bg-cream-50 text-forest-950 p-6 sm:p-8 shadow-2xl border-2 border-cane-500/50 scale-95 opacity-0">
+      <!-- Close Button -->
+      <button onclick="closeBookingModal()" aria-label="關閉視窗" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-forest-900/10 hover:bg-forest-900/20 flex items-center justify-center text-forest-900 transition-colors cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Modal Header with Emblem -->
+      <div class="flex items-center gap-3.5 mb-5">
+        <img
+          src="Gemini_Generated_Image_jvv4c8jvv4c8jvv4.jpg"
+          onerror="this.onerror=null;this.src='https://placehold.co/100x100/FAF8F4/16281E?text=1901';"
+          alt="橋頭糖廠徽章"
+          class="w-12 h-12 rounded-full object-cover scale-125 border border-brick-700/40 bg-cream-100 shrink-0"
+        />
+        <div>
+          <span class="text-[11px] font-bold tracking-widest text-brick-700 uppercase">QIAOTOU RESERVATION</span>
+          <h3 class="font-serif font-black text-xl sm:text-2xl text-forest-950">餐廳訂位 / 文化活動參加</h3>
+        </div>
+      </div>
+
+      <!-- Booking Form -->
+      <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-forest-800 mb-1">選擇預約項目 / 特色餐廳</label>
+          <select id="booking-program" class="w-full rounded-xl border border-forest-900/20 bg-white px-3.5 py-2.5 text-sm text-forest-950 focus:outline-none focus:border-brick-700">
+            <option value="木漏れ日・和風蔗香定食屋訂位">餐廳訂位｜木漏れ日・和風蔗香定食屋</option>
+            <option value="紅磚五分車・蔗糖烘焙咖啡">餐廳訂位｜紅磚五分車・蔗糖烘焙咖啡</option>
+            <option value="台糖展售中心・午茶冰品席位">午茶套票｜台糖展售中心・紅豆酵母冰</option>
+            <option value="百年製糖工場 × 森林秘境深度導覽">活動參加｜百年製糖工場 × 森林秘境深度導覽</option>
+            <option value="親子五分車鐵道 × 手工黑糖熬煮工作坊">活動參加｜古法甘蔗熬糖體驗工作坊</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-forest-800 mb-1">預約日期</label>
+            <input type="date" id="booking-date" required class="w-full rounded-xl border border-forest-900/20 bg-white px-3.5 py-2.5 text-sm text-forest-950 focus:outline-none focus:border-brick-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-forest-800 mb-1">場次 / 用餐時段</label>
+            <select id="booking-time" class="w-full rounded-xl border border-forest-900/20 bg-white px-3.5 py-2.5 text-sm text-forest-950 focus:outline-none focus:border-brick-700">
+              <option value="10:30 上午場">10:30 上午場</option>
+              <option value="12:00 午間用餐">12:00 午間用餐</option>
+              <option value="14:30 午後漫步場">14:30 午後漫步場</option>
+              <option value="17:30 晚間和風席">17:30 晚間和風席</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-forest-800 mb-1">貴賓姓名</label>
+            <input type="text" id="booking-name" required placeholder="請輸入姓名" class="w-full rounded-xl border border-forest-900/20 bg-white px-3.5 py-2.5 text-sm text-forest-950 focus:outline-none focus:border-brick-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-forest-800 mb-1">聯絡電話</label>
+            <input type="tel" id="booking-phone" required placeholder="09XX-XXX-XXX" class="w-full rounded-xl border border-forest-900/20 bg-white px-3.5 py-2.5 text-sm text-forest-950 focus:outline-none focus:border-brick-700" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-forest-800 mb-1">參加人數</label>
+          <select id="booking-guests" class="w-full rounded-xl border border-forest-900/20 bg-white px-3.5 py-2.5 text-sm text-forest-950 focus:outline-none focus:border-brick-700">
+            <option value="2 位">2 位貴賓</option>
+            <option value="1 位">1 位貴賓</option>
+            <option value="3 位">3 位貴賓</option>
+            <option value="4 位">4 位貴賓</option>
+            <option value="5-8 位家庭團體">5–8 位家庭團體</option>
+          </select>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brick-700 to-forest-900 text-cream-50 font-bold text-sm sm:text-base shadow-lg hover:brightness-110 transition-all cursor-pointer mt-2">
+          確認送出訂位 / 報名申請
+        </button>
+      </form>
+
+      <!-- Confirmation Ticket State (Hidden by default) -->
+      <div id="booking-success" class="hidden text-center py-4">
+        <div class="w-14 h-14 rounded-full bg-forest-800 text-cane-400 flex items-center justify-center mx-auto mb-3 shadow-md">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <h4 class="font-serif font-bold text-2xl text-forest-950">預約登記成功！</h4>
+        <p class="text-xs text-forest-700 mt-1">憑此電子憑證於報到處可兌換「1901 復古徽章紀念貼紙」乙枚</p>
+
+        <div id="booking-summary-box" class="mt-5 p-4 rounded-2xl bg-cream-100 border border-brick-700/25 text-left text-xs space-y-1.5 text-forest-900">
+        </div>
+
+        <button onclick="closeBookingModal()" class="mt-6 w-full py-3 rounded-2xl bg-forest-900 text-cane-300 font-bold text-sm hover:bg-forest-800 transition-all cursor-pointer">
+          完成並返回瀏覽
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-6 right-6 z-[110] px-5 py-3 rounded-2xl bg-forest-900 border border-cane-400/50 text-cream-50 text-xs sm:text-sm shadow-2xl translate-y-24 opacity-0 transition-all duration-300 flex items-center gap-2.5">
+    <i data-lucide="check" class="w-4 h-4 text-cane-400"></i>
+    <span id="toast-message">已複製園區地址</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: WEBGL LIQUID FOREST SHADER, GSAP ONE-SHOT & INTERACTIONS  -->
+  <!-- ===================================================================== -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Set default date in booking modal to tomorrow
+    (function setDefaultDate() {
+      const dateInput = document.getElementById('booking-date');
+      if (dateInput) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        dateInput.value = tomorrow.toISOString().split('T')[0];
+      }
+    })();
+
+    // =========================================================================
+    // 1. WEBGL INTERACTIVE LIQUID FOREST RIPPLE SHADER (Three.js)
+    // =========================================================================
+    function initWebGLLiquidForest() {
+      const canvas = document.getElementById('webgl-hero-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+      // Generate a rich procedural Tropical Forest Canopy + Sunbeam + Red Brick Texture
+      // so WebGL shader works offline/standalone with zero CORS issues
+      const forestTexCanvas = document.createElement('canvas');
+      forestTexCanvas.width = 1024;
+      forestTexCanvas.height = 1024;
+      const ctx = forestTexCanvas.getContext('2d');
+
+      // Deep emerald forest base gradient
+      const bgGrad = ctx.createRadialGradient(512, 380, 60, 512, 512, 720);
+      bgGrad.addColorStop(0, '#3D6B4E');
+      bgGrad.addColorStop(0.35, '#1F402D');
+      bgGrad.addColorStop(0.75, '#11261B');
+      bgGrad.addColorStop(1, '#08130D');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      // Golden sunlight shafts piercing the banyan forest
+      for (let i = 0; i < 14; i++) {
+        ctx.save();
+        ctx.translate(220 + i * 48, 0);
+        ctx.rotate((i - 7) * 0.045);
+        const rayGrad = ctx.createLinearGradient(0, 0, 0, 950);
+        rayGrad.addColorStop(0, 'rgba(226, 186, 120, 0.24)');
+        rayGrad.addColorStop(0.6, 'rgba(212, 163, 89, 0.06)');
+        rayGrad.addColorStop(1, 'rgba(13, 25, 18, 0)');
+        ctx.fillStyle = rayGrad;
+        ctx.fillRect(-25, 0, 50, 950);
+        ctx.restore();
+      }
+
+      // Layered organic foliage clusters & warm brick accents
+      const leafColors = ['#183324', '#264B36', '#336146', '#102318', '#457859', '#6B3423'];
+      for (let i = 0; i < 260; i++) {
+        const x = Math.random() * 1024;
+        const y = Math.random() * 1024;
+        const r = 24 + Math.random() * 85;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = leafColors[i % leafColors.length];
+        ctx.globalAlpha = 0.28 + Math.random() * 0.35;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1.0;
+
+      const forestTexture = new THREE.CanvasTexture(forestTexCanvas);
+      forestTexture.wrapS = THREE.MirroredRepeatWrapping;
+      forestTexture.wrapT = THREE.MirroredRepeatWrapping;
+
+      // Multi-point ripple trail buffer (stores up to 16 recent cursor ripples)
+      const MAX_RIPPLES = 16;
+      const ripplePoints = new Array(MAX_RIPPLES).fill(null).map(() => new THREE.Vector4(-10, -10, -100, 0));
+      let rippleIndex = 0;
+
+      const uniforms = {
+        uTexture: { value: forestTexture },
+        uTime: { value: 0 },
+        uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+        uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+        uMouseVel: { value: 0.0 },
+        uRipples: { value: ripplePoints }
+      };
+
+      const vertexShader = `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position, 1.0);
+        }
+      `;
+
+      const fragmentShader = `
+        uniform sampler2D uTexture;
+        uniform float uTime;
+        uniform vec2 uResolution;
+        uniform vec2 uMouse;
+        uniform float uMouseVel;
+        uniform vec4 uRipples[${MAX_RIPPLES}];
+        varying vec2 vUv;
+
+        void main() {
+          vec2 uv = vUv;
+          float aspect = uResolution.x / max(uResolution.y, 1.0);
+          vec2 aspectUv = vec2(uv.x * aspect, uv.y);
+
+          // Gentle ambient liquid breathing current
+          vec2 flow = vec2(
+            sin(uv.y * 7.0 + uTime * 0.7) * 0.0045,
+            cos(uv.x * 6.0 + uTime * 0.6) * 0.0045
+          );
+
+          vec2 totalOffset = flow;
+          float specularHighlight = 0.0;
+
+          // Continuous cursor proximity liquid lens
+          vec2 mouseAspect = vec2(uMouse.x * aspect, uMouse.y);
+          float distMouse = distance(aspectUv, mouseAspect);
+          float hoverWave = sin(distMouse * 32.0 - uTime * 5.0) * exp(-distMouse * 6.5) * 0.014 * (0.4 + uMouseVel);
+          vec2 dirMouse = normalize(aspectUv - mouseAspect + vec2(0.0001));
+          totalOffset += dirMouse * hoverWave;
+          specularHighlight += max(0.0, hoverWave) * 9.0;
+
+          // Expanding concentric water ripples from cursor trail
+          for (int i = 0; i < ${MAX_RIPPLES}; i++) {
+            vec4 rp = uRipples[i];
+            float age = uTime - rp.z;
+            if (age > 0.0 && age < 3.2) {
+              vec2 rpPos = vec2(rp.x * aspect, rp.y);
+              float d = distance(aspectUv, rpPos);
+              float radius = age * 0.34;
+              float ring = exp(-pow((d - radius) * 18.0, 2.0));
+              float decay = (1.0 - age / 3.2) * rp.w;
+              float wave = sin((d - radius) * 55.0) * ring * decay * 0.022;
+              vec2 dir = normalize(aspectUv - rpPos + vec2(0.0001));
+              totalOffset += dir * wave;
+              specularHighlight += ring * decay * 0.28;
+            }
+          }
+
+          vec2 refractedUv = uv + totalOffset;
+
+          // Subtle chromatic dispersion on liquid edges
+          float r = texture2D(uTexture, refractedUv + totalOffset * 0.35).r;
+          float g = texture2D(uTexture, refractedUv).g;
+          float b = texture2D(uTexture, refractedUv - totalOffset * 0.35).b;
+
+          vec3 color = vec3(r, g, b);
+
+          // Warm golden-emerald shimmer on ripple crests
+          vec3 shimmerColor = vec3(0.86, 0.72, 0.42);
+          color += shimmerColor * specularHighlight * 0.55;
+
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `;
+
+      const geometry = new THREE.PlaneGeometry(2, 2);
+      const material = new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader,
+        fragmentShader
+      });
+
+      const mesh = new THREE.Mesh(geometry, material);
+      scene.add(mesh);
+
+      let lastMouse = new THREE.Vector2(0.5, 0.5);
+      let lastSpawnTime = 0;
+
+      function triggerRipple(normX, normY, strength = 1.0) {
+        const now = uniforms.uTime.value;
+        if (now - lastSpawnTime > 0.055) {
+          ripplePoints[rippleIndex].set(normX, normY, now, strength);
+          rippleIndex = (rippleIndex + 1) % MAX_RIPPLES;
+          lastSpawnTime = now;
+        }
+      }
+
+      function onPointerMove(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const nx = (clientX - rect.left) / rect.width;
+        const ny = 1.0 - (clientY - rect.top) / rect.height;
+
+        const dx = nx - lastMouse.x;
+        const dy = ny - lastMouse.y;
+        const speed = Math.min(Math.hypot(dx, dy) * 35.0, 2.0);
+
+        uniforms.uMouse.value.set(nx, ny);
+        uniforms.uMouseVel.value = Math.max(uniforms.uMouseVel.value, speed);
+        lastMouse.set(nx, ny);
+
+        if (speed > 0.04) {
+          triggerRipple(nx, ny, Math.min(0.6 + speed * 0.4, 1.3));
+        }
+      }
+
+      window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+          onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width;
+        const ny = 1.0 - (e.clientY - rect.top) / rect.height;
+        triggerRipple(nx, ny, 1.5);
+      });
+
+      window.addEventListener('resize', () => {
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+      });
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        uniforms.uTime.value = clock.getElapsedTime();
+        uniforms.uMouseVel.value *= 0.94;
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // =========================================================================
+    // 2. CONTINUOUS ONE-SHOT SCROLL WALKTHROUGH (GSAP + ScrollTrigger)
+    // =========================================================================
+    function initOneShotJourney() {
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      const s1 = document.getElementById('scene-1');
+      const s2 = document.getElementById('scene-2');
+      const s3 = document.getElementById('scene-3');
+      const s4 = document.getElementById('scene-4');
+      const progressBar = document.getElementById('journey-progress-bar');
+      const distanceLabel = document.getElementById('journey-distance');
+      const dots = [
+        document.getElementById('dot-1'),
+        document.getElementById('dot-2'),
+        document.getElementById('dot-3'),
+        document.getElementById('dot-4')
+      ];
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#oneshot-journey',
+          start: 'top top',
+          end: '+=320%',
+          pin: true,
+          scrub: 0.9,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            const p = self.progress;
+            if (progressBar) progressBar.style.width = `${Math.round(p * 100)}%`;
+            if (distanceLabel) distanceLabel.textContent = `${Math.round(p * 850)}m / 850m`;
+
+            const activeIdx = p < 0.28 ? 0 : p < 0.58 ? 1 : p < 0.85 ? 2 : 3;
+            dots.forEach((dot, idx) => {
+              if (!dot) return;
+              if (idx <= activeIdx) {
+                dot.className = 'w-3 h-3 rounded-full bg-cane-400 ring-4 ring-cane-400/25 transition-all';
+              } else {
+                dot.className = 'w-3 h-3 rounded-full bg-forest-600 transition-all';
+              }
+            });
+          }
+        }
+      });
+
+      // Continuous "zoom-through" camera push from Entrance Gate -> Corridor -> Railway -> Sanctuary
+      tl.to(s1, { scale: 1.55, opacity: 0, duration: 1, ease: 'power1.inOut' }, 0)
+        .fromTo(s2, { scale: 0.82, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: 'power1.inOut' }, 0.15)
+
+        .to(s2, { scale: 1.55, opacity: 0, duration: 1, ease: 'power1.inOut' }, 1.2)
+        .fromTo(s3, { scale: 0.82, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: 'power1.inOut' }, 1.35)
+
+        .to(s3, { scale: 1.55, opacity: 0, duration: 1, ease: 'power1.inOut' }, 2.4)
+        .fromTo(s4, { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: 'power1.inOut' }, 2.55)
+        .to(s4, { scale: 1.04, duration: 0.5 }, 3.55);
+    }
+
+    // =========================================================================
+    // 3. SMOOTH SCROLL (LENIS) & MODAL / CLIPBOARD HELPERS
+    // =========================================================================
+    function initSmoothScroll() {
+      if (typeof Lenis === 'undefined') return;
+      const lenis = new Lenis({
+        duration: 1.15,
+        smoothWheel: true
+      });
+      function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+    }
+
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      if (!banner || !msgEl) return;
+      msgEl.textContent = message;
+      banner.classList.remove('translate-y-24', 'opacity-0');
+      setTimeout(() => {
+        banner.classList.add('translate-y-24', 'opacity-0');
+      }, 3000);
+    }
+
+    function copyAddress() {
+      const addressText = '825 高雄市橋頭區糖廠路 24 號';
+      const tempInput = document.createElement('textarea');
+      tempInput.value = addressText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        const btnText = document.getElementById('copy-btn-text');
+        if (btnText) btnText.textContent = '已複製！';
+        showToast('已複製地址：825 高雄市橋頭區糖廠路 24 號');
+        setTimeout(() => {
+          if (btnText) btnText.textContent = '複製地址';
+        }, 2500);
+      } catch (err) {
+        showToast('地址：825 高雄市橋頭區糖廠路 24 號');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function openBookingModal(presetProgram) {
+      const modal = document.getElementById('booking-modal');
+      const panel = document.getElementById('booking-panel');
+      const form = document.getElementById('booking-form');
+      const successBox = document.getElementById('booking-success');
+      const programSelect = document.getElementById('booking-program');
+
+      if (!modal || !panel) return;
+
+      // Reset form state
+      if (form) form.classList.remove('hidden');
+      if (successBox) successBox.classList.add('hidden');
+
+      if (presetProgram && programSelect) {
+        for (let i = 0; i < programSelect.options.length; i++) {
+          if (programSelect.options[i].value.includes(presetProgram) || presetProgram.includes(programSelect.options[i].text.slice(0, 4))) {
+            programSelect.selectedIndex = i;
+            break;
+          }
+        }
+      }
+
+      modal.classList.remove('opacity-0', 'invisible');
+      panel.classList.remove('scale-95', 'opacity-0');
+      panel.classList.add('scale-100', 'opacity-100');
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('booking-modal');
+      const panel = document.getElementById('booking-panel');
+      if (!modal || !panel) return;
+
+      panel.classList.remove('scale-100', 'opacity-100');
+      panel.classList.add('scale-95', 'opacity-0');
+      modal.classList.add('opacity-0', 'invisible');
+    }
+
+    function handleBookingSubmit(event) {
+      event.preventDefault();
+      const program = document.getElementById('booking-program').value;
+      const date = document.getElementById('booking-date').value;
+      const time = document.getElementById('booking-time').value;
+      const name = document.getElementById('booking-name').value;
+      const phone = document.getElementById('booking-phone').value;
+      const guests = document.getElementById('booking-guests').value;
+
+      const code = 'QT-' + Math.floor(100000 + Math.random() * 900000);
+      const summaryBox = document.getElementById('booking-summary-box');
+      if (summaryBox) {
+        summaryBox.innerHTML = `
+          <div class="flex justify-between border-b border-forest-900/10 pb-1.5 mb-1.5">
+            <span class="text-forest-600">預約編號</span>
+            <span class="font-display font-bold text-brick-700">${code}</span>
+          </div>
+          <p><strong>預約項目：</strong>${program}</p>
+          <p><strong>日期時段：</strong>${date}（${time}）</p>
+          <p><strong>貴賓資訊：</strong>${name}（${guests}）</p>
+          <p><strong>聯絡電話：</strong>${phone}</p>
+        `;
+      }
+
+      document.getElementById('booking-form').classList.add('hidden');
+      document.getElementById('booking-success').classList.remove('hidden');
+      lucide.createIcons();
+      showToast('預約成功！期待您在橋頭糖廠相見');
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('booking-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'booking-modal') {
+        closeBookingModal();
+      }
+    });
+
+    // Boot all interactive engines on window load
+    window.addEventListener('load', () => {
+      initWebGLLiquidForest();
+      initOneShotJourney();
+      initSmoothScroll();
+    });
+  </script>
+</body>
+</html>
